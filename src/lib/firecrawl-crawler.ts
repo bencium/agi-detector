@@ -11,8 +11,8 @@ interface CrawledArticle {
   };
 }
 
-// Initialize Firecrawl with API key from environment
-const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY || 'REDACTED_SECRET';
+// Initialize Firecrawl with API key from environment (no default)
+const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY;
 
 // Track API usage to respect limits
 let firecrawlUsageCount = 0;
