@@ -1,10 +1,23 @@
 import OpenAI from 'openai';
 
-// Initialize OpenAI client
-export const openai = new OpenAI({
-  apiKey: process.env.API_KEY || process.env.OPENAI_API_KEY,
-  timeout: 30000, // 30 second timeout
-  maxRetries: 2,
+// Lazily initialize OpenAI client so Next.js build-time page data collection doesn't fail without OPENAI_API_KEY
+let _openai: OpenAI | null = null;
+function getOpenAI(): OpenAI {
+  if (!_openai) {
+    _openai = new OpenAI({
+      apiKey: process.env.API_KEY || process.env.OPENAI_API_KEY,
+      timeout: 30000, // 30 second timeout
+      maxRetries: 2,
+    });
+  }
+  return _openai;
+}
+export const openai: OpenAI = new Proxy({} as OpenAI, {
+  get(_target, prop, receiver) {
+    const client = getOpenAI();
+    const value = Reflect.get(client, prop, receiver);
+    return typeof value === 'function' ? value.bind(client) : value;
+  },
 });
 
 // Enhanced system prompt for AGI detection - calibrated for precision over recall
